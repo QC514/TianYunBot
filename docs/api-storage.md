@@ -205,7 +205,7 @@ docker run -d --name sillygirl --restart unless-stopped \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
   -v "$PWD/sillygirl/data:/data" \
-  <你的DockerHub用户名>/tianyunbot:latest
+  qingyun197/tianyunbot:latest
 ```
 
 ### 值编码

@@ -4,7 +4,7 @@
 
 ### 安装与部署文档
 
-- Docker 仍按原 Docker Hub 方式发布；把 Secrets 里的 `DOCKER_USERNAME` / `DOCKER_PASSWORD` 配成你自己的账号，默认镜像为 `<DOCKER_USERNAME>/tianyunbot`（可用 `DOCKER_IMAGE` 覆盖）。
+- Docker 仍按原 Docker Hub 方式发布；镜像写死为 `qingyun197/tianyunbot`，登录用户名写死为 `qingyun197`，密码仅通过 Secret `DOCKER_PASSWORD` 注入。
 - 版本检查、安装脚本与一键更新改为指向本仓库 `QC514/TianYunBot` 的 `VERSION` / GitHub Releases。
 
 - Docker 部署示例的宿主机数据目录改为 `./sillygirl/data`，映射到容器内 `/data`。

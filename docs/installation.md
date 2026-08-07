@@ -11,7 +11,7 @@
 
 DOCKER 镜像加速地址查看：https://status.1panel.top/
 
-默认镜像：`<你的DockerHub用户名>/tianyunbot:latest`（由本仓库 Release 工作流发布到 Docker Hub）。
+默认镜像：`qingyun197/tianyunbot:latest`（由本仓库 Release 工作流发布到 Docker Hub）。
 
 ## Docker 快速部署
 
@@ -23,7 +23,7 @@ docker run -d \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
   -v $(pwd)/sillygirl/data:/data \
-  <你的DockerHub用户名>/tianyunbot:latest
+  qingyun197/tianyunbot:latest
 ```
 
 访问 `http://localhost:8080/admin` 打开管理面板。`./sillygirl/data` 会映射到容器内 `/data`，用于持久化 BoltDB、插件和配置。
@@ -37,7 +37,7 @@ docker run -d \
 ```yaml
 services:
   sillygirl:
-    image: <你的DockerHub用户名>/tianyunbot:latest
+    image: qingyun197/tianyunbot:latest
     container_name: sillygirl
     restart: unless-stopped
     ports:
@@ -59,23 +59,25 @@ docker compose logs -f
 
 ## 镜像发布
 
-仍然走原来的 Docker Hub 发布方式，只是账号改成你自己的：
+Docker Hub 目标仓库已写死为：
 
-1. 在仓库 Settings → Secrets and variables → Actions 配置：
-   - `DOCKER_USERNAME`：你的 Docker Hub 用户名
-   - `DOCKER_PASSWORD`：Docker Hub 访问令牌 / 密码
-   - 可选 `DOCKER_IMAGE`：完整镜像名，例如 `docker.io/yourname/tianyunbot`
-2. 未配置 `DOCKER_IMAGE` 时，默认推送：
-   `docker.io/<DOCKER_USERNAME>/tianyunbot`
-3. 触发方式：
-   - 推送 `v1.1.0` 等 tag：发布 `:<version>` 和 `:latest`
-   - 手动 Run workflow 并填写 version：同上
-   - 仅 push `main`：发布 `:dev-<sha>` 和 `:latest`
+- 账号：`qingyun197`
+- 镜像：`qingyun197/tianyunbot`
 
-部署示例把镜像名换成你的即可，例如：
+工作流仍按原 Docker Hub 方式登录推送。只需在仓库 Secrets 配置：
+
+- `DOCKER_PASSWORD`：Docker Hub 访问令牌 / 密码
+
+触发方式：
+
+- 推送 `v1.1.0` 等 tag：发布 `:v1.1.0` 和 `:latest`
+- 手动 Run workflow 并填写 version：同上
+- 仅 push `main`：发布 `:dev-<sha>` 和 `:latest`
+
+拉取示例：
 
 ```bash
-docker pull yourname/tianyunbot:latest
+docker pull qingyun197/tianyunbot:latest
 ```
 ## 升级前数据迁移
 

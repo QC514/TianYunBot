@@ -142,9 +142,7 @@ jobs:
         id: vars
         shell: bash
         env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-          DOCKER_IMAGE: ${{ secrets.DOCKER_IMAGE }}
         run: |
           set -euo pipefail
           input_version="$(jq -r '.inputs.version // ""' "${GITHUB_EVENT_PATH}")"
@@ -162,19 +160,13 @@ jobs:
             publish_latest="false"
           fi
 
-          if [[ -z "${DOCKER_USERNAME:-}" || -z "${DOCKER_PASSWORD:-}" ]]; then
-            echo "DOCKER_USERNAME / DOCKER_PASSWORD secrets are required to push Docker Hub images." >&2
+          if [[ -z "${DOCKER_PASSWORD:-}" ]]; then
+            echo "DOCKER_PASSWORD secret is required to push Docker Hub images." >&2
             exit 1
           fi
 
-          # Keep the original Docker Hub publish path.
-          # - DOCKER_IMAGE can fully override, e.g. docker.io/myuser/tianyunbot
-          # - otherwise default to docker.io/<DOCKER_USERNAME>/tianyunbot
-          if [[ -n "${DOCKER_IMAGE:-}" ]]; then
-            dockerhub_image="${DOCKER_IMAGE}"
-          else
-            dockerhub_image="docker.io/${DOCKER_USERNAME}/tianyunbot"
-          fi
+          # Hardcoded Docker Hub target for this fork.
+          dockerhub_image="docker.io/qingyun197/tianyunbot"
 
           {
             echo "version=${version}"
@@ -194,7 +186,7 @@ jobs:
         uses: docker/login-action@v4
         with:
           registry: docker.io
-          username: ${{ secrets.DOCKER_USERNAME }}
+          username: qingyun197
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push image
