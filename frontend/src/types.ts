@@ -60,8 +60,6 @@ export type AdminUserRow = {
   bindings?: {
     qq?: string;
     telegram?: string;
-    smallcat_openid?: string;
-    smallcat_openids?: string[];
     updated_at?: number;
   };
 };
@@ -90,7 +88,6 @@ export type PluginInfo = {
   has_form?: boolean;
   has_user_form?: boolean;
   config_registered?: boolean;
-  uses_smallcat?: boolean;
   module?: boolean;
   on_start?: boolean;
   create_at?: string;
@@ -157,22 +154,6 @@ export type QinglongPanel = {
   message?: string;
 };
 
-export type SmallcatPanel = {
-  id?: string;
-  name?: string;
-  address: string;
-  api_auth: string;
-  created_at?: number;
-  updated_at?: number;
-  last_checked_at?: number;
-  status?: string;
-  message?: string;
-  group?: string;
-  namespace?: string;
-  account_limit?: string;
-  account_used?: string;
-  credit_balance?: string;
-};
 
 export type DaidaiPanel = {
   id?: string;

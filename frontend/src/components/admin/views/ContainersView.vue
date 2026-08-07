@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Button from "ant-design-vue/es/button";
-import Empty from "ant-design-vue/es/empty";
 import Form from "ant-design-vue/es/form";
 import Input from "ant-design-vue/es/input";
 import Modal from "ant-design-vue/es/modal";
@@ -25,21 +24,14 @@ const {
   openActiveContainerPanel,
   openDaidaiPanel,
   openQinglongPanel,
-  openSmallcatPanel,
   page,
   qinglong,
   removeDaidaiPanel,
   removeQinglongPanel,
-  removeSmallcatPanel,
   saveDaidaiPanel,
   saveQinglongPanel,
-  saveSmallcatPanel,
-  showSmallcatOpenids,
-  smallcat,
-  smallcatQuotaText,
   testDaidaiPanel,
   testQinglongPanel,
-  testSmallcatPanel,
 } = useAdminViewContext();
 </script>
 
@@ -167,86 +159,6 @@ const {
       </Table.Column>
     </Table>
 
-    <Table
-      v-else
-      row-key="id"
-      :loading="smallcat.loading"
-      :data-source="smallcat.rows"
-      :pagination="{ total: smallcat.total, pageSize: 20 }"
-    >
-      <Table.Column title="#" :width="72">
-        <template #default="{ index }">{{ index + 1 }}</template>
-      </Table.Column>
-      <Table.Column title="名称" data-index="name" :width="180">
-        <template #default="{ record }">
-          <Typography.Text strong>{{
-            record.name || record.address
-          }}</Typography.Text>
-        </template>
-      </Table.Column>
-      <Table.Column title="地址" data-index="address" ellipsis />
-      <Table.Column title="状态" data-index="status" :width="120">
-        <template #default="{ record }">
-          <Tag :color="record.status === 'online' ? 'green' : 'default'">{{
-            record.status === "online" ? "验证通过" : "未检测"
-          }}</Tag>
-        </template>
-      </Table.Column>
-      <Table.Column title="用户组" data-index="group" :width="130">
-        <template #default="{ record }">
-          <Tag
-            :color="
-              record.group === 'VIP'
-                ? 'gold'
-                : record.group === 'PRO'
-                  ? 'blue'
-                  : record.group
-                    ? 'green'
-                    : 'default'
-            "
-          >
-            {{ record.group || "-" }}
-          </Tag>
-        </template>
-      </Table.Column>
-      <Table.Column title="积分" data-index="credit_balance" :width="110">
-        <template #default="{ text }">
-          <Typography.Text>{{ text || "-" }}</Typography.Text>
-        </template>
-      </Table.Column>
-      <Table.Column title="账号额度" :width="120">
-        <template #default="{ record }">{{
-          smallcatQuotaText(record)
-        }}</template>
-      </Table.Column>
-      <Table.Column title="最后检测" data-index="last_checked_at" :width="180">
-        <template #default="{ text }">{{ timestamp(text) }}</template>
-      </Table.Column>
-      <Table.Column title="操作" :width="300">
-        <template #default="{ record }">
-          <Button type="text" @click="testSmallcatPanel(record)">检测</Button>
-          <Button
-            type="text"
-            :loading="smallcat.accountLoadingID === record.id"
-            @click="showSmallcatOpenids(record)"
-            >获取 OpenID</Button
-          >
-          <Button type="text" @click="openSmallcatPanel(record)">编辑</Button>
-          <Popconfirm
-            title="确认删除这个 smallcat？"
-            @confirm="removeSmallcatPanel(record)"
-          >
-            <Button
-              type="text"
-              danger
-              :title="`删除 smallcat ${record.name || record.address}`"
-              :aria-label="`删除 smallcat ${record.name || record.address}`"
-              ><Trash2 :size="16"
-            /></Button>
-          </Popconfirm>
-        </template>
-      </Table.Column>
-    </Table>
   </section>
 
   <Modal
@@ -298,65 +210,7 @@ const {
     </Form>
   </Modal>
 
-  <Modal
-    :open="!!smallcat.editing"
-    title="smallcat"
-    width="720px"
-    :confirm-loading="smallcat.saving"
-    @cancel="smallcat.editing = null"
-    @ok="saveSmallcatPanel"
-  >
-    <Form layout="vertical">
-      <Form.Item label="名称" html-for="smallcat-name">
-        <Input
-          id="smallcat-name"
-          name="smallcat-name"
-          v-model:value="smallcat.form.name"
-          placeholder="例如：主 smallcat"
-        />
-      </Form.Item>
-      <Form.Item label="smallcat 地址" html-for="smallcat-address" required>
-        <Input
-          id="smallcat-address"
-          name="smallcat-address"
-          v-model:value="smallcat.form.address"
-          placeholder="http://127.0.0.1:18787"
-        />
-      </Form.Item>
-      <Form.Item label="API AUTH" html-for="smallcat-api-auth" required>
-        <Input.Password
-          id="smallcat-api-auth"
-          name="smallcat-api-auth"
-          v-model:value="smallcat.form.api_auth"
-          :placeholder="
-            smallcat.form.id ? '留空保持原 AUTH 不变' : '请输入 API AUTH'
-          "
-        />
-      </Form.Item>
-      <Button @click="testSmallcatPanel()" :loading="smallcat.testing">
-        <template #icon><RefreshCw :size="16" /></template>检测连接
-      </Button>
-    </Form>
-  </Modal>
 
-  <Modal
-    :open="smallcat.accountsOpen"
-    :title="`${smallcat.accountPanelName} · OpenID 列表（${smallcat.accountOpenids.length}）`"
-    width="680px"
-    :footer="null"
-    @cancel="smallcat.accountsOpen = false"
-  >
-    <Empty v-if="!smallcat.accountOpenids.length" description="暂无账号" />
-    <Space v-else direction="vertical" size="small" style="width: 100%">
-      <Typography.Text
-        v-for="(openid, index) in smallcat.accountOpenids"
-        :key="openid"
-        code
-        :copyable="true"
-        >{{ index + 1 }}. {{ openid }}</Typography.Text
-      >
-    </Space>
-  </Modal>
 
   <Modal
     :open="!!daidai.editing"

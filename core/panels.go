@@ -17,22 +17,20 @@ type adminPanelList[T any] struct {
 }
 
 type adminPanelsResponse struct {
-	Smallcat adminPanelList[SmallcatPanel] `json:"smallcat"`
 	Qinglong adminPanelList[QinglongPanel] `json:"qinglong"`
 	Daidai   adminPanelList[DaidaiPanel]   `json:"daidai"`
 }
 
 func init() {
 	GinApi(GET, "/api/admin/panels", RequireAuth, func(ctx *gin.Context) {
-		ApiOK(ctx, getAdminPanels(false))
+		ApiOK(ctx, getAdminPanels())
 	})
 	GinApi(POST, "/api/admin/panels", RequireAuth, handleSaveAdminPanel)
 	GinApi(POST, "/api/admin/panels/:id", RequireAuth, handleSaveAdminPanel)
 	GinApi(POST, "/api/admin/panels/:id/deletions", RequireAuth, handleDeleteAdminPanel)
-	GinApi(GET, "/api/admin/panels/:id/accounts", RequireAuth, handleSmallcatPanelAccounts)
 	GinApi(POST, "/api/admin/panel-connection-tests", RequireAuth, handleAdminPanelConnectionTest)
 	GinApi(POST, "/api/admin/panel-status-checks", RequireAuth, func(ctx *gin.Context) {
-		ApiOK(ctx, getAdminPanels(true))
+		ApiOK(ctx, getAdminPanels())
 	})
 }
 
@@ -47,10 +45,8 @@ func handleSaveAdminPanel(ctx *gin.Context) {
 		handleSaveQinglongPanel(ctx)
 	case "daidai":
 		handleSaveDaidaiPanel(ctx)
-	case "smallcat":
-		handleSaveSmallcatPanel(ctx)
 	default:
-		ApiUnprocessable(ctx, "面板类型必须是 qinglong、daidai 或 smallcat")
+		ApiUnprocessable(ctx, "??????? qinglong ? daidai")
 	}
 }
 
@@ -65,10 +61,8 @@ func handleAdminPanelConnectionTest(ctx *gin.Context) {
 		handleQinglongPanelConnectionTest(ctx)
 	case "daidai":
 		handleDaidaiPanelConnectionTest(ctx)
-	case "smallcat":
-		handleSmallcatPanelConnectionTest(ctx)
 	default:
-		ApiUnprocessable(ctx, "面板类型必须是 qinglong、daidai 或 smallcat")
+		ApiUnprocessable(ctx, "??????? qinglong ? daidai")
 	}
 }
 
@@ -83,12 +77,12 @@ func respondAdminPanelKindError(ctx *gin.Context, err error) {
 func handleDeleteAdminPanel(ctx *gin.Context) {
 	id := strings.TrimSpace(ctx.Param("id"))
 	if id == "" {
-		ApiFail(ctx, "缺少面板 ID")
+		ApiFail(ctx, "???? ID")
 		return
 	}
-	deleted := deleteQinglongPanel(id) || deleteDaidaiPanel(id) || deleteSmallcatPanel(id)
+	deleted := deleteQinglongPanel(id) || deleteDaidaiPanel(id)
 	if !deleted {
-		ApiNotFound(ctx, "面板不存在")
+		ApiNotFound(ctx, "?????")
 		return
 	}
 	ApiNoContent(ctx)
@@ -97,7 +91,7 @@ func handleDeleteAdminPanel(ctx *gin.Context) {
 func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 	data, err := io.ReadAll(http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 1<<20))
 	if err != nil {
-		return "", fmt.Errorf("请求体无效或超过 1 MiB")
+		return "", fmt.Errorf("???????? 1 MiB")
 	}
 	ctx.Request.Body = io.NopCloser(bytes.NewReader(data))
 	payload := struct {
@@ -106,7 +100,7 @@ func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 	}{}
 	if len(bytes.TrimSpace(data)) != 0 {
 		if err := json.Unmarshal(data, &payload); err != nil {
-			return "", fmt.Errorf("请求体不是有效 JSON")
+			return "", fmt.Errorf("??????? JSON")
 		}
 	}
 	kind := strings.ToLower(strings.TrimSpace(firstNonEmpty(payload.Type, payload.Kind)))
@@ -114,7 +108,7 @@ func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 		kind = adminPanelKindByID(id)
 	}
 	if kind == "" {
-		return "", fmt.Errorf("缺少面板类型 type")
+		return "", fmt.Errorf("?????? type")
 	}
 	ctx.Request.Body = io.NopCloser(bytes.NewReader(data))
 	return kind, nil
@@ -131,32 +125,20 @@ func adminPanelKindByID(id string) string {
 			return "daidai"
 		}
 	}
-	if storedSmallcatPanelByID(id) != nil {
-		return "smallcat"
-	}
 	return ""
 }
 
-func getAdminPanels(refreshSmallcat bool) adminPanelsResponse {
-	smallcatPanels := getSmallcatPanels()
-	if refreshSmallcat {
-		refreshSmallcatPanelsStatus(smallcatPanels)
-	}
+func getAdminPanels() adminPanelsResponse {
 	qinglongPanels := getQinglongPanels()
 	daidaiPanels := getDaidaiPanels()
-	return buildAdminPanelsResponse(smallcatPanels, qinglongPanels, daidaiPanels)
+	return buildAdminPanelsResponse(qinglongPanels, daidaiPanels)
 }
 
 func buildAdminPanelsResponse(
-	smallcatPanels []SmallcatPanel,
 	qinglongPanels []QinglongPanel,
 	daidaiPanels []DaidaiPanel,
 ) adminPanelsResponse {
 	return adminPanelsResponse{
-		Smallcat: adminPanelList[SmallcatPanel]{
-			List:  redactSmallcatPanels(smallcatPanels),
-			Total: len(smallcatPanels),
-		},
 		Qinglong: adminPanelList[QinglongPanel]{
 			List:  qinglongPanels,
 			Total: len(qinglongPanels),

@@ -14,10 +14,8 @@ import (
 )
 
 const (
-	smallcatPanelsKey = "smallcat_panels"
 	qinglongPanelsKey = "qinglong_panels"
 	daidaiPanelsKey   = "daidai_panels"
-	smallcatReadScope = "smallcat:read"
 )
 
 type Summary struct {
@@ -51,8 +49,6 @@ type normalUser struct {
 type normalUserBindings struct {
 	QQ              string   `json:"qq"`
 	Telegram        string   `json:"telegram"`
-	SmallcatOpenID  string   `json:"smallcat_openid"`
-	SmallcatOpenIDs []string `json:"smallcat_openids"`
 	UpdatedAt       int64    `json:"updated_at"`
 }
 
@@ -66,7 +62,6 @@ func OpenStorage() (storage.Bucket, string) {
 
 func Run(root storage.Bucket, storageType string, dryRun bool) Summary {
 	result := Summary{Storage: storageType, DryRun: dryRun, UpdatedAt: int(time.Now().Unix())}
-	result.PanelBuckets += migratePanelBucket(root, "smallcat", smallcatPanelsKey, dryRun)
 	result.PanelBuckets += migratePanelBucket(root, "qinglong", qinglongPanelsKey, dryRun)
 	result.PanelBuckets += migratePanelBucket(root, "daidai", daidaiPanelsKey, dryRun)
 	result.AdapterKeys = migrateAdapterKeys(root, dryRun)
@@ -134,13 +129,6 @@ func normalizePanel(kind, key, raw string) (map[string]interface{}, bool) {
 		"message":         firstString(item, "message", "msg", "error"),
 	}
 	switch kind {
-	case "smallcat":
-		panel["api_auth"] = firstString(item, "api_auth", "apiAuth", "auth", "token", "api_key", "apiKey")
-		panel["group"] = firstString(item, "group")
-		panel["namespace"] = firstString(item, "namespace")
-		panel["account_limit"] = firstString(item, "account_limit", "accountLimit", "limit")
-		panel["account_used"] = firstString(item, "account_used", "accountUsed", "used", "count")
-		panel["credit_balance"] = firstString(item, "credit_balance", "creditBalance", "balance")
 	case "qinglong":
 		panel["client_id"] = firstString(item, "client_id", "clientID", "clientId", "app_id", "appId")
 		panel["client_secret"] = firstString(item, "client_secret", "clientSecret", "secret", "app_secret", "appSecret")
@@ -245,7 +233,7 @@ func migratePluginConfig(config map[string]interface{}) bool {
 			changed = true
 		}
 	}
-	for _, key := range []string{"smallcat_auth", "smallcatAuth", "auth"} {
+	for _, key := range []string{"auth"} {
 		if _, ok := config[key]; ok {
 			delete(config, key)
 			changed = true
@@ -283,11 +271,9 @@ func migrateUsers(root storage.Bucket, dryRun bool) int {
 			Disabled:     asBool(value["disabled"]),
 		}
 		bindings := normalizeBindings(normalUserBindings{
-			QQ:              firstString(value, "qq", "qq_id", "qqid"),
-			Telegram:        firstString(value, "telegram", "tg", "tgid", "telegram_id", "telegramId"),
-			SmallcatOpenID:  firstString(value, "smallcat_openid", "smallcatOpenID", "smallcatOpenId", "openid", "openId"),
-			SmallcatOpenIDs: mergedSlices(value["smallcat_openids"], value["openids"]),
-			UpdatedAt:       user.UpdatedAt,
+			QQ:        firstString(value, "qq", "qq_id", "qqid"),
+			Telegram:  firstString(value, "telegram", "tg", "tgid", "telegram_id", "telegramId"),
+			UpdatedAt: user.UpdatedAt,
 		})
 		changed++
 		if !dryRun {
@@ -300,46 +286,9 @@ func migrateUsers(root storage.Bucket, dryRun bool) int {
 }
 
 func migrateAuthorizations(root storage.Bucket, dryRun bool) int {
-	users := map[string]string{}
-	root.Copy("users").Foreach(func(keyBytes, valueBytes []byte) error {
-		if !strings.HasPrefix(string(keyBytes), "user:") {
-			return nil
-		}
-		user := normalUser{}
-		if json.Unmarshal([]byte(strings.TrimPrefix(string(valueBytes), "o:")), &user) == nil && user.Username != "" && user.ID != "" {
-			users[strings.ToLower(user.Username)] = user.ID
-		}
-		return nil
-	})
-	bucket := root.Copy("plugin_user_authorizations")
-	changed := 0
-	bucket.Foreach(func(keyBytes, valueBytes []byte) error {
-		key := string(keyBytes)
-		if strings.TrimSpace(string(valueBytes)) == "" || !strings.HasSuffix(key, ":"+smallcatReadScope) {
-			return nil
-		}
-		rest := strings.TrimSuffix(key, ":"+smallcatReadScope)
-		parts := strings.SplitN(rest, ":", 2)
-		if len(parts) != 2 {
-			return nil
-		}
-		userID := users[strings.ToLower(parts[0])]
-		if userID == "" {
-			return nil
-		}
-		newKey := userID + ":" + parts[1] + ":" + smallcatReadScope
-		if newKey == key || bucket.GetString(newKey) != "" {
-			return nil
-		}
-		changed++
-		if !dryRun {
-			bucket.Set2(newKey, string(valueBytes))
-		}
-		return nil
-	})
-	return changed
+	// Legacy plugin authorization grants are no longer migrated.
+	return 0
 }
-
 func firstLegacyValue(root storage.Bucket, keys ...string) string {
 	for _, bucketName := range []string{"sillyGirl", "app"} {
 		bucket := root.Copy(bucketName)
@@ -413,22 +362,8 @@ func loadBindings(raw string) normalUserBindings {
 func normalizeBindings(bindings normalUserBindings) normalUserBindings {
 	bindings.QQ = strings.TrimSpace(bindings.QQ)
 	bindings.Telegram = strings.TrimSpace(bindings.Telegram)
-	openids := []string{}
-	if bindings.SmallcatOpenID != "" {
-		openids = appendUnique(openids, bindings.SmallcatOpenID)
-	}
-	for _, openid := range bindings.SmallcatOpenIDs {
-		openids = appendUnique(openids, openid)
-	}
-	bindings.SmallcatOpenIDs = openids
-	if len(openids) > 0 {
-		bindings.SmallcatOpenID = openids[0]
-	} else {
-		bindings.SmallcatOpenID = ""
-	}
 	return bindings
 }
-
 func appendUnique(values []string, value string) []string {
 	value = strings.TrimSpace(value)
 	if value == "" {

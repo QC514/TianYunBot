@@ -109,37 +109,15 @@ func TestPluginParseAtMetadataEOFAndBoolVariants(t *testing.T) {
  * @admin 1
  * @module on
  * @carry
- * @smallcat TRUE
  */`, "eof-meta")
 	if fn.Title != "EOFMeta" || len(fn.Rules) != 1 || fn.Rules[0] != "^eof$" {
 		t.Fatalf("metadata at EOF parse failed: %#v", fn)
 	}
-	if !fn.Public || !fn.Admin || !fn.Module || !fn.Carry || !fn.UsesSmallCat {
-		t.Fatalf("bool variants parse failed: public=%v admin=%v module=%v carry=%v smallcat=%v", fn.Public, fn.Admin, fn.Module, fn.Carry, fn.UsesSmallCat)
+	if !fn.Public || !fn.Admin || !fn.Module || !fn.Carry {
+		t.Fatalf("bool variants parse failed: public=%v admin=%v module=%v carry=%v", fn.Public, fn.Admin, fn.Module, fn.Carry)
 	}
 }
 
-func TestPluginParseDetectsSmallCatUsage(t *testing.T) {
-	tests := []struct {
-		name   string
-		script string
-		want   bool
-	}{
-		{name: "javascript constructor", script: `const client = new ct.SmallCat({id: 1})`, want: true},
-		{name: "python constructor", script: `client = SmallCat({"id": 1})`, want: true},
-		{name: "static call", script: `SmallCat.userList()`, want: true},
-		{name: "description only", script: `/** SmallCat account helper */`, want: false},
-		{name: "metadata override", script: "/**\n * @smallcat true\n */", want: true},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			fn, _ := pluginParse(test.script, "demo")
-			if fn.UsesSmallCat != test.want {
-				t.Fatalf("UsesSmallCat = %v; want %v", fn.UsesSmallCat, test.want)
-			}
-		})
-	}
-}
 
 func TestPluginParseDetectsV2FormUsage(t *testing.T) {
 	tests := []struct {

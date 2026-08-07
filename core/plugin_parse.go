@@ -15,7 +15,6 @@ var (
 	optionalRuleParamPattern = regexp.MustCompile(`\[([^\s\[\]]+)\]`)
 	multiSpacePattern        = regexp.MustCompile("\x20{2,}")
 	classTokenPattern        = regexp.MustCompile(`\S+`)
-	smallCatCallPattern      = regexp.MustCompile(`\b(?:new\s+)?SmallCat\s*[.(]`)
 	pluginFormCallPattern    = regexp.MustCompile(`\b(?:new\s+)?plugin\s*\.\s*Form\s*\(`)
 	userFormCallPattern      = regexp.MustCompile(`\b(?:new\s+)?user\s*\.\s*Form\s*\(`)
 )
@@ -39,8 +38,6 @@ func pluginParse(script string, uuid string) (*common.Function, []func()) {
 	var crons = map[string]string{}
 	var hasForm bool
 	var hasUserForm bool
-	var usesSmallCat = smallCatCallPattern.MatchString(script)
-	var usesSmallCatDeclared *bool
 	var carry bool
 	var classes = []string{}
 	ks := map[string]bool{}
@@ -138,13 +135,7 @@ func pluginParse(script string, uuid string) (*common.Function, []func()) {
 			onStart = parsePluginBool(res[2])
 		case "web":
 			web = parsePluginBool(res[2])
-		case "smallcat":
-			declared := parsePluginBool(res[2])
-			usesSmallCatDeclared = &declared
 		}
-	}
-	if usesSmallCatDeclared != nil {
-		usesSmallCat = *usesSmallCatDeclared
 	}
 	hasForm = pluginFormCallPattern.MatchString(script)
 	hasUserForm = userFormCallPattern.MatchString(script)
@@ -170,7 +161,6 @@ func pluginParse(script string, uuid string) (*common.Function, []func()) {
 		Running:      onStart || web,
 		HasForm:      hasForm,
 		HasUserForm:  hasUserForm,
-		UsesSmallCat: usesSmallCat,
 		Carry:        carry,
 		Classes:      classes,
 	}, cbs

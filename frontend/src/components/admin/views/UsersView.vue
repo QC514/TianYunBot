@@ -5,7 +5,6 @@ import Form from "ant-design-vue/es/form";
 import Input from "ant-design-vue/es/input";
 import Modal from "ant-design-vue/es/modal";
 import Popconfirm from "ant-design-vue/es/popconfirm";
-import Select from "ant-design-vue/es/select";
 import Space from "ant-design-vue/es/space";
 import Switch from "ant-design-vue/es/switch";
 import Table from "ant-design-vue/es/table";
@@ -21,8 +20,6 @@ const {
   page,
   removeNormalUser,
   saveNormalUser,
-  smallcat,
-  smallcatOpenids,
   user,
 } = useAdminViewContext();
 </script>
@@ -60,25 +57,6 @@ const {
               record.nickname || "-"
             }}</Typography.Text>
           </Space>
-        </template>
-      </Table.Column>
-      <Table.Column title="smallcat openid" :width="300">
-        <template #default="{ record }">
-          <Space
-            v-if="smallcatOpenids(record).length"
-            direction="vertical"
-            size="small"
-          >
-            <Typography.Text
-              v-for="openid in smallcatOpenids(record)"
-              :key="openid"
-              class="mono"
-              :copyable="true"
-            >
-              {{ openid }}
-            </Typography.Text>
-          </Space>
-          <Typography.Text v-else class="muted">-</Typography.Text>
         </template>
       </Table.Column>
       <Table.Column title="QQ" :width="150">
@@ -123,7 +101,7 @@ const {
             </Button>
             <Popconfirm
               :title="`确认删除账号「${record.username}」？`"
-              description="账号、openid/QQ/TGID 绑定和插件授权将一并删除。"
+              description="账号、QQ/TG 绑定和相关数据将一并删除。"
               ok-text="确认删除"
               cancel-text="取消"
               @confirm="removeNormalUser(record)"
@@ -194,18 +172,6 @@ const {
           name="normal-user-nickname"
           maxlength="64"
           placeholder="留空则使用账号名"
-        />
-      </Form.Item>
-      <Form.Item
-        label="smallcat openid 列表"
-        extra="可输入多个 openid，按回车确认；保存时自动去重。"
-      >
-        <Select
-          v-model:value="normalUsers.form.smallcat_openids"
-          mode="tags"
-          :token-separators="[',', ';', ' ']"
-          :options="[]"
-          placeholder="输入 openid 后按回车"
         />
       </Form.Item>
       <Form.Item label="绑定 QQ" html-for="normal-user-qq">
