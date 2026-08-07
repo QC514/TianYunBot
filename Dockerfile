@@ -47,16 +47,16 @@ RUN apt-get update \
     && printf '{"name":"sillygirl-node-runtime","private":true,"version":"1.0.0"}\n' > package.json \
     && printf 'packages:\n  - .\nallowBuilds:\n  protobufjs: true\n' > pnpm-workspace.yaml \
     && pnpm --allow-build=protobufjs add @grpc/grpc-js@^1.8.18 google-protobuf@^3.21.2 \
-    && mkdir -p /sillygirl/data/plugins /sillygirl/data/conf \
+    && mkdir -p /data/plugins /data/conf \
     && python3.12 -m pip install --no-cache-dir pipx \
     && mkdir -p /tmp/sillygirl-python-runtime/sillygirl_python_runtime \
     && printf '[project]\nname = "sillygirl-python-runtime"\nversion = "1.0.0"\nrequires-python = ">=3.12"\n\n[project.scripts]\nsillygirl-python-runtime = "sillygirl_python_runtime:main"\n' > /tmp/sillygirl-python-runtime/pyproject.toml \
     && printf 'def main():\n    return 0\n' > /tmp/sillygirl-python-runtime/sillygirl_python_runtime/__init__.py \
-    && PIPX_HOME=/sillygirl/data/plugins/python_packages PIPX_BIN_DIR=/sillygirl/data/plugins/python_packages/bin python3.12 -m pipx install --force --python python3.12 /tmp/sillygirl-python-runtime \
-    && PIPX_HOME=/sillygirl/data/plugins/python_packages PIPX_BIN_DIR=/sillygirl/data/plugins/python_packages/bin python3.12 -m pipx runpip sillygirl-python-runtime install --upgrade --no-cache-dir "grpcio==1.83.0" "protobuf==7.35.1" \
+    && PIPX_HOME=/data/plugins/python_packages PIPX_BIN_DIR=/data/plugins/python_packages/bin python3.12 -m pipx install --force --python python3.12 /tmp/sillygirl-python-runtime \
+    && PIPX_HOME=/data/plugins/python_packages PIPX_BIN_DIR=/data/plugins/python_packages/bin python3.12 -m pipx runpip sillygirl-python-runtime install --upgrade --no-cache-dir "grpcio==1.83.0" "protobuf==7.35.1" \
     && rm -rf /tmp/sillygirl-python-runtime \
-    && ln -s /sillygirl/data/plugins /app/plugins \
-    && ln -s /sillygirl/data/conf /app/conf
+    && ln -s /data/plugins /app/plugins \
+    && ln -s /data/conf /app/conf
 
 COPY --from=builder /out/sillyGirl /app/sillyGirl
 COPY --from=builder /src/proto3/sillygirl.js /app/proto3/sillygirl.js
@@ -67,16 +67,17 @@ COPY --from=builder /src/proto3/srpc_pb2.py /app/proto3/srpc_pb2.py
 COPY --from=builder /src/proto3/srpc_pb2_grpc.py /app/proto3/srpc_pb2_grpc.py
 
 ENV TZ=Asia/Shanghai \
-    SILLYGIRL_DATA_PATH=/sillygirl/data \
+    SILLYGIRL_DATA_PATH=/data \
     SILLYGIRL_NODE_PATH=/app/node-runtime/node_modules \
     SILLYGIRL_PYTHON_BIN=python3.12 \
     SILLYGIRL_PYTHON_PATH=/app/proto3 \
-    PIPX_HOME=/sillygirl/data/plugins/python_packages \
-    PIPX_BIN_DIR=/sillygirl/data/plugins/python_packages/bin \
+    PIPX_HOME=/data/plugins/python_packages \
+    PIPX_BIN_DIR=/data/plugins/python_packages/bin \
     NODE_PATH=/app/node-runtime/node_modules \
     PYTHONPATH=/app/proto3
 EXPOSE 8080 50051
-VOLUME ["/sillygirl/data"]
+VOLUME ["/data"]
 
-ENTRYPOINT ["sh", "-c", "mkdir -p /sillygirl/data/plugins /sillygirl/data/conf; exec /app/sillyGirl \"$@\"", "--"]
+ENTRYPOINT ["sh", "-c", "mkdir -p /data/plugins /data/conf; exec /app/sillyGirl \"$@\"", "--"]
+
 

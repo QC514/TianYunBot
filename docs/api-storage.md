@@ -196,15 +196,15 @@ curl 'http://localhost:8080/api/web-chat/messages?rid=user123'
 | Windows | `C:\ProgramData\sillyGirl\` |
 | macOS | `程序目录/.sillyGirl/` |
 | Linux | `/etc/sillyGirl/` |
-| Docker | 推荐显式设置为 `/sillygirl/data` 并挂载持久卷 |
+| Docker | 推荐显式设置为 `/data` 并挂载持久卷 |
 
 Docker 示例：
 
 ```bash
 docker run -d --name sillygirl --restart unless-stopped \
   -p 8080:8080 \
-  -e SILLYGIRL_DATA_PATH=/sillygirl/data \
-  -v "$PWD/data:/sillygirl/data" \
+  -e SILLYGIRL_DATA_PATH=/data \
+  -v "$PWD/sillygirl/data:/data" \
   smallfawn/sillygirl:latest
 ```
 
@@ -517,4 +517,5 @@ print(f"Changed: {resp.changed}")
 go test ./core -run 'Test.*(REST|Route|HTTP|AdminResource)'
 go test ./...
 ```
+
 

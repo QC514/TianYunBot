@@ -2,7 +2,7 @@
 
 [返回项目导航](../README.md) · [界面截图](screenshots.md) · [API 与存储](api-storage.md) · [适配器](adapters.md)
 
-SillyGirl 的插件系统基于外部脚本运行时。插件使用 JavaScript/NodeJS（`.js`）或 Python（`.py`），统一放在 `/sillygirl/data/plugins`，通过顶部注释声明元数据，由框架自动加载、匹配，并通过 gRPC 与 Go 主程序通信。
+SillyGirl 的插件系统基于外部脚本运行时。插件使用 JavaScript/NodeJS（`.js`）或 Python（`.py`），统一放在 `/data/plugins`，通过顶部注释声明元数据，由框架自动加载、匹配，并通过 gRPC 与 Go 主程序通信。
 
 ![插件市场与本地插件](images/plugin-market.png)
 
@@ -33,7 +33,7 @@ SillyGirl 的插件系统基于外部脚本运行时。插件使用 JavaScript/N
 脚本插件默认使用扁平文件结构，容器内路径为：
 
 ```text
-/sillygirl/data/plugins/
+/data/plugins/
   hello.js
   hello.py
   package.json
@@ -41,9 +41,9 @@ SillyGirl 的插件系统基于外部脚本运行时。插件使用 JavaScript/N
   node_modules/
 ```
 
-NodeJS 依赖是插件目录共享的，所有 NodeJS 插件共用 `/sillygirl/data/plugins/package.json` 和 `/sillygirl/data/plugins/node_modules`。旧版
-`/sillygirl/data/plugins/插件名/main.js` 仍会兼容加载，但新建和插件市场安装都会写入 `/sillygirl/data/plugins/插件名.js`。
-Python 插件使用 Python 3.12，文件为 `/sillygirl/data/plugins/插件名.py`。Docker 镜像已内置 Python 3.12、pipx、`grpcio==1.83.0` 和 `protobuf==7.35.1`；本地运行时需要自行安装 Python 3.12 和 pipx。
+NodeJS 依赖是插件目录共享的，所有 NodeJS 插件共用 `/data/plugins/package.json` 和 `/data/plugins/node_modules`。旧版
+`/data/plugins/插件名/main.js` 仍会兼容加载，但新建和插件市场安装都会写入 `/data/plugins/插件名.js`。
+Python 插件使用 Python 3.12，文件为 `/data/plugins/插件名.py`。Docker 镜像已内置 Python 3.12、pipx、`grpcio==1.83.0` 和 `protobuf==7.35.1`；本地运行时需要自行安装 Python 3.12 和 pipx。
 
 ```js
 /**
@@ -87,8 +87,8 @@ Python 插件和 NodeJS 插件共用同一套元数据、规则匹配、配置�
 | SDK 路径 | 程序会把 `sillygirl.py`、`srpc_pb2.py`、`srpc_pb2_grpc.py` 加入 `PYTHONPATH`，插件直接 `from sillygirl import ...` |
 | gRPC 依赖 | 运行时自动准备 `grpcio==1.83.0`、`protobuf==7.35.1` |
 | 第三方依赖 | 通过新式 `[depe: ["包名"]]` 声明；安装、卸载和查看在 Admin 面板「依赖管理」里选择 Python；旧式 `@depe` 仍兼容 |
-| 依赖管理 | Python 依赖由 pipx 管理，统一安装到 `/sillygirl/data/plugins/python_packages`，所有 Python 插件共享 |
-| 文件结构 | 推荐 `/sillygirl/data/plugins/插件名.py` 扁平文件；插件市场按索引 `path` 写入同名 `.py` 文件 |
+| 依赖管理 | Python 依赖由 pipx 管理，统一安装到 `/data/plugins/python_packages`，所有 Python 插件共享 |
+| 文件结构 | 推荐 `/data/plugins/插件名.py` 扁平文件；插件市场按索引 `path` 写入同名 `.py` 文件 |
 
 本地运行时可以按需指定：
 
@@ -1239,4 +1239,5 @@ RegistFuncs["utils"] = {
 
 
 迁移旧插件时不要依赖外部兼容脚本；插件应单文件运行，只从 `sillygirl` 导入 `sender`、`Sender`、`Bucket`、`plugin`、`user`、`container`、`utils` 等现有能力。
+
 

@@ -14,17 +14,17 @@ DOCKER 镜像加速地址查看：https://status.1panel.top/
 ## Docker 快速部署
 
 ```bash
-mkdir -p data
+mkdir -p sillygirl/data
 docker run -d \
   --name sillygirl \
   --restart unless-stopped \
   -p 8080:8080 \
-  -e SILLYGIRL_DATA_PATH=/sillygirl/data \
-  -v $(pwd)/data:/sillygirl/data \
+  -e SILLYGIRL_DATA_PATH=/data \
+  -v $(pwd)/sillygirl/data:/data \
   smallfawn/sillygirl:latest
 ```
 
-访问 `http://localhost:8080/admin` 打开管理面板。`./data` 会映射到容器内 `/sillygirl/data`，用于持久化 BoltDB、插件和配置。
+访问 `http://localhost:8080/admin` 打开管理面板。`./sillygirl/data` 会映射到容器内 `/data`，用于持久化 BoltDB、插件和配置。
 
 机器人里发送 `更新` 会通过 GitHub 加速地址下载最新 Release 包并替换程序文件，不需要挂载 Docker socket。
 
@@ -41,15 +41,15 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SILLYGIRL_DATA_PATH: /sillygirl/data
+      SILLYGIRL_DATA_PATH: /data
     volumes:
-      - ./data:/sillygirl/data
+      - ./sillygirl/data:/data
 ```
 
 启动：
 
 ```bash
-mkdir -p data
+mkdir -p sillygirl/data
 docker compose up -d
 docker compose logs -f
 ```
@@ -81,7 +81,7 @@ Release 包内会附带同平台的 `storage-migrate_*` 小程序；二进制部
 
 1. 打开 `/admin`，确认版本显示为 `v1.1.0`。
 2. 在「BOT」页配置并确认需要的适配器在线。
-3. 在「插件市场」安装或上传插件；插件目录对应 `/sillygirl/data/plugins`。
+3. 在「插件市场」安装或上传插件；插件目录对应 `/data/plugins`。
 4. 如需青龙 / 呆呆，在容器面板添加后，再在插件中通过 `container.QingLong` / `container.DaiDai` 调用。
 5. 普通用户仅支持 QQ / Telegram 绑定；`v1.1.0` 不再提供 SmallCat 授权或账号字段。
 
@@ -96,7 +96,7 @@ Release 包内会附带同平台的 `storage-migrate_*` 小程序；二进制部
 | 能力 | 部署侧说明 | 详细文档 |
 |------|------------|----------|
 | 管理面板 | Vue 后台，首次访问初始化管理员 | 本页 |
-| 插件市场 / 本地插件 | 插件落在 `/sillygirl/data/plugins`，支持 JS / Python | [插件编写指南](plugin-development.md) |
+| 插件市场 / 本地插件 | 插件落在 `/data/plugins`，支持 JS / Python | [插件编写指南](plugin-development.md) |
 | 青龙 / 呆呆容器 | 后台添加面板后，插件通过 `container` 调用 | [插件编写指南](plugin-development.md) |
 | 适配器 | 微信 ClawBot、QQ、Telegram、钉钉、QQ 频道、Web、Pagermaid | [适配器指南](adapters.md) |
 | 存储 | BoltDB 默认，可切换 Redis | [API 与存储](api-storage.md) |
@@ -125,4 +125,5 @@ Release 包内会附带同平台的 `storage-migrate_*` 小程序；二进制部
 ## 许可
 
 [MIT](LICENSE)
+
 
