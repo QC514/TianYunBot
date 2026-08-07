@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   release:
@@ -163,61 +162,35 @@ jobs:
             publish_latest="false"
           fi
 
-          # Default to this repository's GHCR image:
-          # QC514/TianYunBot -> ghcr.io/qc514/tianyunbot
-          owner_lc="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
-          repo_lc="$(echo "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
-          ghcr_image="ghcr.io/${owner_lc}/${repo_lc}"
-
-          # Optional Docker Hub mirror:
-          # - DOCKER_IMAGE overrides full image name, e.g. docker.io/myuser/tianyunbot
-          # - otherwise if DOCKER_USERNAME is set: docker.io/<user>/<repo>
-          dockerhub_image=""
-          push_dockerhub="false"
-          if [[ -n "${DOCKER_USERNAME:-}" && -n "${DOCKER_PASSWORD:-}" ]]; then
-            if [[ -n "${DOCKER_IMAGE:-}" ]]; then
-              dockerhub_image="${DOCKER_IMAGE}"
-            else
-              dockerhub_image="docker.io/${DOCKER_USERNAME}/${repo_lc}"
-            fi
-            push_dockerhub="true"
+          if [[ -z "${DOCKER_USERNAME:-}" || -z "${DOCKER_PASSWORD:-}" ]]; then
+            echo "DOCKER_USERNAME / DOCKER_PASSWORD secrets are required to push Docker Hub images." >&2
+            exit 1
           fi
 
-          tags=()
-          tags+=("${ghcr_image}:${version}")
-          if [[ "${publish_latest}" == "true" ]]; then
-            tags+=("${ghcr_image}:latest")
-          fi
-          if [[ "${push_dockerhub}" == "true" ]]; then
-            tags+=("${dockerhub_image}:${version}")
-            if [[ "${publish_latest}" == "true" ]]; then
-              tags+=("${dockerhub_image}:latest")
-            fi
+          # Keep the original Docker Hub publish path.
+          # - DOCKER_IMAGE can fully override, e.g. docker.io/myuser/tianyunbot
+          # - otherwise default to docker.io/<DOCKER_USERNAME>/tianyunbot
+          if [[ -n "${DOCKER_IMAGE:-}" ]]; then
+            dockerhub_image="${DOCKER_IMAGE}"
+          else
+            dockerhub_image="docker.io/${DOCKER_USERNAME}/tianyunbot"
           fi
 
           {
             echo "version=${version}"
-            echo "publish_latest=${publish_latest}"
-            echo "ghcr_image=${ghcr_image}"
             echo "dockerhub_image=${dockerhub_image}"
-            echo "push_dockerhub=${push_dockerhub}"
             echo "docker_tags<<EOF"
-            printf '%s\n' "${tags[@]}"
+            echo "${dockerhub_image}:${version}"
+            if [[ "${publish_latest}" == "true" ]]; then
+              echo "${dockerhub_image}:latest"
+            fi
             echo "EOF"
           } >> "${GITHUB_OUTPUT}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Log in to Docker Hub
-        if: steps.vars.outputs.push_dockerhub == 'true'
         uses: docker/login-action@v4
         with:
           registry: docker.io

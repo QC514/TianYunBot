@@ -11,7 +11,7 @@
 
 DOCKER 镜像加速地址查看：https://status.1panel.top/
 
-默认镜像：`ghcr.io/qc514/tianyunbot:latest`（由本仓库 Release 工作流发布到 GHCR）。
+默认镜像：`<你的DockerHub用户名>/tianyunbot:latest`（由本仓库 Release 工作流发布到 Docker Hub）。
 
 ## Docker 快速部署
 
@@ -23,7 +23,7 @@ docker run -d \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
   -v $(pwd)/sillygirl/data:/data \
-  ghcr.io/qc514/tianyunbot:latest
+  <你的DockerHub用户名>/tianyunbot:latest
 ```
 
 访问 `http://localhost:8080/admin` 打开管理面板。`./sillygirl/data` 会映射到容器内 `/data`，用于持久化 BoltDB、插件和配置。
@@ -37,7 +37,7 @@ docker run -d \
 ```yaml
 services:
   sillygirl:
-    image: ghcr.io/qc514/tianyunbot:latest
+    image: <你的DockerHub用户名>/tianyunbot:latest
     container_name: sillygirl
     restart: unless-stopped
     ports:
@@ -59,29 +59,24 @@ docker compose logs -f
 
 ## 镜像发布
 
-本仓库 `Release` 工作流会构建并推送 Docker 镜像：
+仍然走原来的 Docker Hub 发布方式，只是账号改成你自己的：
 
-| 触发方式 | 镜像标签 | 说明 |
-|------|------|------|
-| 推送 `v1.1.0` 等 tag | `ghcr.io/qc514/tianyunbot:v1.1.0` 和 `:latest` | 正式发布 |
-| 手动 Run workflow 并填写 version | 同上 | 正式发布 |
-| 仅 push `main` | `ghcr.io/qc514/tianyunbot:dev-<sha>` 和 `:latest` | 开发镜像 |
+1. 在仓库 Settings → Secrets and variables → Actions 配置：
+   - `DOCKER_USERNAME`：你的 Docker Hub 用户名
+   - `DOCKER_PASSWORD`：Docker Hub 访问令牌 / 密码
+   - 可选 `DOCKER_IMAGE`：完整镜像名，例如 `docker.io/yourname/tianyunbot`
+2. 未配置 `DOCKER_IMAGE` 时，默认推送：
+   `docker.io/<DOCKER_USERNAME>/tianyunbot`
+3. 触发方式：
+   - 推送 `v1.1.0` 等 tag：发布 `:<version>` 和 `:latest`
+   - 手动 Run workflow 并填写 version：同上
+   - 仅 push `main`：发布 `:dev-<sha>` 和 `:latest`
 
-可选 Docker Hub：
-
-1. 在仓库 Secrets 配置 `DOCKER_USERNAME`、`DOCKER_PASSWORD`
-2. 可选再配 `DOCKER_IMAGE`，例如 `docker.io/yourname/tianyunbot`
-3. 有这组 Secrets 时，会额外推一份 Docker Hub 镜像；没有则只推 GHCR
-
-首次拉取私有/新 GHCR 包前，如遇权限问题：
+部署示例把镜像名换成你的即可，例如：
 
 ```bash
-echo <GITHUB_TOKEN> | docker login ghcr.io -u QC514 --password-stdin
-docker pull ghcr.io/qc514/tianyunbot:latest
+docker pull yourname/tianyunbot:latest
 ```
-
-如果 package 可见性设为 public，可直接拉取，无需登录。
-
 ## 升级前数据迁移
 
 主程序启动前会自动执行一次旧字段迁移，把旧的容器面板、BOT 配置、插件配置、用户绑定等字段写入新版存储字段。

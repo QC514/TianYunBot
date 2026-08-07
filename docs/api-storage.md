@@ -1,4 +1,4 @@
-﻿# API 接口与存储引擎
+# API 接口与存储引擎
 
 [返回项目导航](../README.md) · [界面截图](screenshots.md) · [插件编写](plugin-development.md) · [适配器](adapters.md)
 
@@ -205,7 +205,7 @@ docker run -d --name sillygirl --restart unless-stopped \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
   -v "$PWD/sillygirl/data:/data" \
-  ghcr.io/qc514/tianyunbot:latest
+  <你的DockerHub用户名>/tianyunbot:latest
 ```
 
 ### 值编码
