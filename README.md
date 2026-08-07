@@ -1,14 +1,19 @@
 # SillyGirl
 
-[![Version](https://img.shields.io/badge/version-v1.0.9-1677ff)](VERSION)
+[![Version](https://img.shields.io/badge/version-v1.1.0-1677ff)](VERSION)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go)](go.mod)
 
-> SillyGirl 文档导航。功能说明、配置方法和示例统一维护在 `docs/` 的四个板块中。
+> SillyGirl 文档导航。功能说明、配置方法和示例统一维护在 `docs/` 中。
+
+## 安装部署
+
+快速安装与部署请看：[安装部署指南](docs/installation.md)
 
 ## 文档导航
 
 | 板块 | 内容 | 入口 |
 |---|---|---|
+| 安装部署 | Docker / Compose 快速部署、升级迁移、插件与适配器接入 | [查看安装部署指南](docs/installation.md) |
 | 界面截图 | 管理后台概览、插件市场、存储管理和适配器页面 | [查看界面截图](docs/screenshots.md) |
 | API 与存储 | GET/POST REST API、认证、响应格式、gRPC、BoltDB 与 Redis | [查看 API 与存储文档](docs/api-storage.md) |
 | 插件编写 | JavaScript/Python 插件、元数据、规则、SDK、配置表单与调试 | [查看插件开发指南](docs/plugin-development.md) |
@@ -17,5 +22,5 @@
 ## 项目导航
 
 - [版本记录](CHANGELOG.md)
-- [Releases](https://github.com/smallfawn/sillyGirl/releases)
-- [源代码](https://github.com/smallfawn/sillyGirl)
+- [Releases](https://github.com/QC514/TianYunBot/releases)
+- [源代码](https://github.com/QC514/TianYunBot)
