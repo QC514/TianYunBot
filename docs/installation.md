@@ -1,4 +1,4 @@
-﻿# SillyGirl 安装与部署指南
+# SillyGirl 安装与部署指南
 
 [![Version](https://img.shields.io/badge/version-v1.1.0-1677ff)](../VERSION)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go)](../go.mod)
@@ -11,6 +11,8 @@
 
 DOCKER 镜像加速地址查看：https://status.1panel.top/
 
+默认镜像：`ghcr.io/qc514/tianyunbot:latest`（由本仓库 Release 工作流发布到 GHCR）。
+
 ## Docker 快速部署
 
 ```bash
@@ -21,12 +23,12 @@ docker run -d \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
   -v $(pwd)/sillygirl/data:/data \
-  smallfawn/sillygirl:latest
+  ghcr.io/qc514/tianyunbot:latest
 ```
 
 访问 `http://localhost:8080/admin` 打开管理面板。`./sillygirl/data` 会映射到容器内 `/data`，用于持久化 BoltDB、插件和配置。
 
-机器人里发送 `更新` 会通过 GitHub 加速地址下载最新 Release 包并替换程序文件，不需要挂载 Docker socket。
+机器人里发送 `更新` 会通过 GitHub 加速地址从本仓库 `QC514/TianYunBot` 下载最新 Release 包并替换程序文件，不需要挂载 Docker socket。
 
 ## Docker Compose
 
@@ -35,7 +37,7 @@ docker run -d \
 ```yaml
 services:
   sillygirl:
-    image: smallfawn/sillygirl:latest
+    image: ghcr.io/qc514/tianyunbot:latest
     container_name: sillygirl
     restart: unless-stopped
     ports:
@@ -53,6 +55,32 @@ mkdir -p sillygirl/data
 docker compose up -d
 docker compose logs -f
 ```
+
+
+## 镜像发布
+
+本仓库 `Release` 工作流会构建并推送 Docker 镜像：
+
+| 触发方式 | 镜像标签 | 说明 |
+|------|------|------|
+| 推送 `v1.1.0` 等 tag | `ghcr.io/qc514/tianyunbot:v1.1.0` 和 `:latest` | 正式发布 |
+| 手动 Run workflow 并填写 version | 同上 | 正式发布 |
+| 仅 push `main` | `ghcr.io/qc514/tianyunbot:dev-<sha>` 和 `:latest` | 开发镜像 |
+
+可选 Docker Hub：
+
+1. 在仓库 Secrets 配置 `DOCKER_USERNAME`、`DOCKER_PASSWORD`
+2. 可选再配 `DOCKER_IMAGE`，例如 `docker.io/yourname/tianyunbot`
+3. 有这组 Secrets 时，会额外推一份 Docker Hub 镜像；没有则只推 GHCR
+
+首次拉取私有/新 GHCR 包前，如遇权限问题：
+
+```bash
+echo <GITHUB_TOKEN> | docker login ghcr.io -u QC514 --password-stdin
+docker pull ghcr.io/qc514/tianyunbot:latest
+```
+
+如果 package 可见性设为 public，可直接拉取，无需登录。
 
 ## 升级前数据迁移
 

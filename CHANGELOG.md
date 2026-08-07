@@ -1,8 +1,11 @@
-﻿# 更新日志
+# 更新日志
 
 ## v1.1.0 - 2026-08-07
 
 ### 安装与部署文档
+
+- Docker 默认镜像改为本仓库 GHCR：`ghcr.io/qc514/tianyunbot`；Release 工作流优先推 GHCR，可选同步 Docker Hub。
+- 版本检查、安装脚本与一键更新改为指向本仓库 `QC514/TianYunBot` 的 `VERSION` / GitHub Releases。
 
 - Docker 部署示例的宿主机数据目录改为 `./sillygirl/data`，映射到容器内 `/data`。
 - 新增 [安装部署指南](docs/installation.md)，基于上游 `v1.0.8` 部署说明整理，并在首页 README 增加安装入口。

@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	appVersion          = "1.0.9"
-	appRepository       = "https://github.com/smallfawn/sillyGirl"
-	remoteVersionRawURL = "https://raw.githubusercontent.com/smallfawn/sillyGirl/refs/heads/main/VERSION"
+	appVersion          = "1.1.0"
+	appRepository       = "https://github.com/QC514/TianYunBot"
+	remoteVersionRawURL = "https://raw.githubusercontent.com/QC514/TianYunBot/refs/heads/main/VERSION"
 )
 
 var appVersionState = struct {
