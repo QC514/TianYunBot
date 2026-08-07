@@ -11,7 +11,7 @@
 
 DOCKER 镜像加速地址查看：https://status.1panel.top/
 
-默认镜像：`qingyun197/tianyunbot:latest`（由本仓库 Release 工作流发布到 Docker Hub）。
+默认镜像由 Secrets 决定：优先 `DOCKER_IMAGE`，否则 `<DOCKER_USERNAME>/tianyunbot:latest`（由本仓库 Release 工作流发布到 Docker Hub）。
 
 ## Docker 快速部署
 
@@ -59,22 +59,27 @@ docker compose logs -f
 
 ## 镜像发布
 
-Docker Hub 目标仓库已写死为：
+Docker Hub 发布的三项都由仓库 Secrets 控制，不再写死在代码里：
 
-- 账号：`qingyun197`
-- 镜像：`qingyun197/tianyunbot`
+| Secret | 作用 | 示例 |
+|------|------|------|
+| `DOCKER_USERNAME` | Docker Hub 登录用户名 | `qingyun197` |
+| `DOCKER_PASSWORD` | Docker Hub 密码 / Access Token | （仅放 Secret） |
+| `DOCKER_IMAGE` | 完整镜像名（可选） | `qingyun197/tianyunbot` |
 
-工作流仍按原 Docker Hub 方式登录推送。只需在仓库 Secrets 配置：
+规则：
 
-- `DOCKER_PASSWORD`：Docker Hub 访问令牌 / 密码
+1. `DOCKER_USERNAME` + `DOCKER_PASSWORD` 必填
+2. 若配置了 `DOCKER_IMAGE`，就推这个镜像名
+3. 若没配 `DOCKER_IMAGE`，默认推 `docker.io/<DOCKER_USERNAME>/tianyunbot`
 
 触发方式：
 
-- 推送 `v1.1.0` 等 tag：发布 `:v1.1.0` 和 `:latest`
+- 推送 `v1.1.0` 等 tag：发布 `:<version>` 和 `:latest`
 - 手动 Run workflow 并填写 version：同上
 - 仅 push `main`：发布 `:dev-<sha>` 和 `:latest`
 
-拉取示例：
+部署时把镜像名换成你配置的值，例如：
 
 ```bash
 docker pull qingyun197/tianyunbot:latest
