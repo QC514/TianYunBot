@@ -1,6 +1,6 @@
----
+﻿---
 name: sillygirl-plugin-writer
-description: Write, migrate, review, debug, and validate complete SillyGirl JavaScript/NodeJS or Python plugins. Use for message-rule plugins, cron jobs, startup jobs, web services, carry handlers, modules, plugin.Form/user.Form schemas, Bucket persistence, sender APIs, dependencies, and QingLong/DaiDai integrations. Trigger on requests to create or fix SillyGirl scripts, plugin metadata, plugin-market files, or files under plugins/ or /data/plugins.
+description: Write, migrate, review, debug, and validate complete SillyGirl JavaScript/NodeJS or Python plugins. Use for message-rule plugins, cron jobs, startup jobs, web services, carry handlers, modules, plugin.Form/user.Form schemas, Bucket persistence, sender APIs, dependencies, and QingLong/DaiDai integrations. Trigger on requests to create or fix SillyGirl scripts, plugin metadata, plugin-market files, or files under plugins/ or /sillygirl/data/plugins.
 ---
 
 # SillyGirl Plugin Writer
@@ -13,7 +13,7 @@ Produce a complete runnable plugin, not a fragment or plan. Prefer editing or cr
 2. Determine language and execution kind. Default to JavaScript/NodeJS unless the user requests Python or a Python library is materially better.
 3. Choose exactly one primary activation: message `rule`, `cron`, `on_start`, or `web`. Add `carry` or `module` only when required.
 4. Write current square-bracket metadata, a single-file implementation, configuration, error handling, and user-facing replies.
-5. Save new files as `plugins/<name>.js` or `plugins/<name>.py` in a source checkout; runtime installations use `/data/plugins/<name>.<ext>`.
+5. Save new files as `plugins/<name>.js` or `plugins/<name>.py` in a source checkout; runtime installations use `/sillygirl/data/plugins/<name>.<ext>`.
 6. Run `python skills/sillygirl-plugin-writer/scripts/validate_plugin.py <file>`. Fix every error. Run `node --check <file>` for JavaScript or `python -m py_compile <file>` for Python when available.
 7. For repository edits, run the smallest relevant tests and inspect the final diff. Return the file path, trigger/configuration, dependencies, and validation results.
 
@@ -149,3 +149,4 @@ Read [references/runtime-api.md](references/runtime-api.md) before using forms, 
 ## Output Contract
 
 When no workspace exists, output one fenced code block containing the complete plugin, then list the intended filename and validation command. When a workspace exists, create the file, validate it, and report the exact path and results.
+
