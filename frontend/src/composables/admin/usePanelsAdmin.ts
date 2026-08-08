@@ -189,12 +189,12 @@ export function usePanelsAdmin(containerKind: Ref<ContainerKind>) {
   ] as { label: string; value: ContainerKind }[];
   const containerHelpText = computed(() => {
     if (containerKind.value === "qinglong")
-      return "?????? /open/auth/token ?????";
-    return "?????? /api/open-api/token??? app_key/app_secret ?? Open API?";
+      return "保存前会检测 /open/auth/token 是否可用。";
+    return "保存前会调用 /api/open-api/token，使用 app_key/app_secret 验证 Open API。";
   });
   const containerAddLabel = computed(() => {
-    if (containerKind.value === "qinglong") return "??????";
-    return "??????";
+    if (containerKind.value === "qinglong") return "添加青龙面板";
+    return "添加呆呆面板";
   });
 
   function loadActiveContainerPanels() {

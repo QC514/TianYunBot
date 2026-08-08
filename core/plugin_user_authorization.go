@@ -44,7 +44,7 @@ func init() {
 	GinApi(GET, "/api/user/plugins", RequireUserAuth, func(ctx *gin.Context) {
 		user := currentNormalUser(ctx)
 		if user == nil {
-			ApiError(ctx, http.StatusUnauthorized, "????")
+			ApiError(ctx, http.StatusUnauthorized, "请先登录")
 			return
 		}
 		ApiOK(ctx, userOpenPluginRecords(user))
@@ -100,4 +100,3 @@ func pluginUserRuntimeValue(pluginID string, key string) string {
 	}
 	return "o:" + string(utils.JsonMarshal(pluginRuntimeUsers(pluginID)))
 }
-

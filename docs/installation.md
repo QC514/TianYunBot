@@ -1,13 +1,13 @@
 # SillyGirl 安装与部署指南
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-1677ff)](../VERSION)
+[![Version](https://img.shields.io/badge/version-v1.1.2-1677ff)](../VERSION)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go)](../go.mod)
 
 [返回项目导航](../README.md) · [界面截图](screenshots.md) · [API 与存储](api-storage.md) · [插件编写](plugin-development.md) · [适配器](adapters.md)
 
 > 本文只讲安装、升级和首次上线。  
 > 插件写法见 [插件编写指南](plugin-development.md)，适配器接入见 [适配器指南](adapters.md)。  
-> `v1.1.0` 已完整移除 SmallCat；容器面板仅保留青龙 / 呆呆，普通用户绑定仅保留 QQ / Telegram。
+> `v1.1.2` 已完整移除 SmallCat；容器面板仅保留青龙 / 呆呆，普通用户绑定仅保留 QQ / Telegram。
 
 DOCKER 镜像加速地址查看：https://status.1panel.top/
 
@@ -75,7 +75,7 @@ Docker Hub 发布的三项都由仓库 Secrets 控制，不再写死在代码里
 
 触发方式：
 
-- 推送 `v1.1.0` 等 tag：发布 `:<version>` 和 `:latest`
+- 推送 `v1.1.2` 等 tag：发布 `:<version>` 和 `:latest`
 - 手动 Run workflow 并填写 version：同上
 - 仅 push `main`：发布 `:dev-<sha>` 和 `:latest`
 
@@ -109,11 +109,11 @@ Release 包内会附带同平台的 `storage-migrate_*` 小程序；二进制部
 
 ## 部署后建议检查
 
-1. 打开 `/admin`，确认版本显示为 `v1.1.0`。
+1. 打开 `/admin`，确认版本显示为 `v1.1.2`。
 2. 在「BOT」页配置并确认需要的适配器在线。
 3. 在「插件市场」安装或上传插件；插件目录对应 `/data/plugins`。
 4. 如需青龙 / 呆呆，在容器面板添加后，再在插件中通过 `container.QingLong` / `container.DaiDai` 调用。
-5. 普通用户仅支持 QQ / Telegram 绑定；`v1.1.0` 不再提供 SmallCat 授权或账号字段。
+5. 普通用户仅支持 QQ / Telegram 绑定；`v1.1.2` 不再提供 SmallCat 授权或账号字段。
 
 ## 界面预览
 
@@ -143,7 +143,7 @@ Release 包内会附带同平台的 `storage-migrate_*` 小程序；二进制部
 ## 本仓库说明
 
 - 仓库：https://github.com/QC514/TianYunBot
-- 版本：`v1.1.0`
+- 版本：`v1.1.2`
 - 相对上游部署说明的主要变更：安装文档只保留部署路径；完整移除 SmallCat；插件与适配器细节分别下沉到专项文档
 
 ## 致谢

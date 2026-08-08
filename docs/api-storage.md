@@ -48,7 +48,7 @@ Base URL: `http://host:port/api`
 }
 ```
 
-需要登录的 Admin 和 User 资源通过 `Authorization: Bearer <token>` 认证。
+需要登录的 Admin 和 User 资源通过请求头 `token: <JWT>` 认证。登录和注册接口响应体返回 JWT，前端保存后在后续请求中写入该请求头。
 
 ### Admin 认证与系统资源
 
@@ -100,10 +100,13 @@ Base URL: `http://host:port/api`
 | `GET` | `/api/admin/plugin-settings` |
 | `POST` | `/api/admin/local-plugins` |
 | `GET`, `POST` | `/api/admin/local-plugins/:id` |
+| `GET` | `/api/admin/local-plugins/:id/dependents` |
+| `POST` | `/api/admin/local-plugins/:id/status` |
 | `POST` | `/api/admin/local-plugins/:id/deletions` |
 | `POST` | `/api/admin/plugins/:uuid/access` |
 | `GET` | `/api/admin/dependencies?runtime=:runtime&plugin=:plugin` |
 | `POST` | `/api/admin/dependencies` |
+| `POST` | `/api/admin/dependency-deletions` |
 | `POST` | `/api/admin/dependency-deletions/:runtime/:plugin/*package` |
 | `GET`, `POST` | `/api/admin/dependency-registries/:runtime` |
 | `POST` | `/api/admin/dependency-registries/:runtime/options` |
@@ -127,7 +130,13 @@ Base URL: `http://host:port/api`
 | `POST` | `/api/admin/message-rules/:kind/:key/deletions` |
 | `GET` | `/api/admin/bots` |
 
-面板集合使用请求体字段 `type: "qinglong" | "daidai"` 区分具体类型。`GET /api/admin/panels` 一次返回青龙和呆呆两组面板，不再并发请求 provider 专用接口。
+面板集合使用请求体字段 `type: "qinglong" | "daidai"` 区分具体类型。`GET /api/admin/panels` 一次返回两类面板，不再并发请求 provider 专用接口。
+
+本地插件接口使用文件插件 UUID 作为 `:id`：
+
+- `POST /api/admin/local-plugins/:id/status` 请求体为 `{ "status": true|false }`，只修改源码顶部 `status` 注释并重载插件；`module=true` 的依赖模块没有独立运行开关。
+- `GET /api/admin/local-plugins/:id/dependents` 返回同发布者目录内通过 `depe` 引用该模块的插件列表，删除或卸载被引用模块会返回冲突。
+- `POST /api/admin/dependency-deletions` 请求体为 `{ "runtime": "node|python", "plugin": "发布者/插件名|__shared__", "package": "包名" }`。保留带路径参数的旧接口用于兼容；包名或作者路径可能含 `/` 时应使用 JSON 接口。
 
 ### User 资源
 
@@ -140,6 +149,7 @@ Base URL: `http://host:port/api`
 | `POST` | `/api/user/bindings/:platform` |
 | `POST` | `/api/user/bindings/:platform/deletions` |
 | `GET` | `/api/user/plugins` |
+| `POST` | `/api/user/plugins/:uuid/authorization` |
 | `GET` | `/api/user/plugins/:uuid/form` |
 | `POST` | `/api/user/plugins/:uuid/form-records` |
 | `POST` | `/api/user/plugins/:uuid/form-records/:record_id` |
@@ -153,7 +163,6 @@ Base URL: `http://host:port/api`
 | `GET` | `/api/public/plugins` | 已开放插件 |
 | `GET` | `/api/plugin-market/plugins` | 联邦插件市场数据 |
 | `GET` | `/api/plugin-downloads/:uuid` | JavaScript 或 ZIP |
-| `GET` | `/api/files/*filename` | 插件静态文件 |
 | `GET` | `/api/binary-content/:token` | 临时二进制内容 |
 | `GET` | `/api/web-chat/messages?rid=...` | 长轮询接收消息 |
 | `POST` | `/api/web-chat/messages` | 创建聊天消息 |
@@ -204,8 +213,8 @@ Docker 示例：
 docker run -d --name sillygirl --restart unless-stopped \
   -p 8080:8080 \
   -e SILLYGIRL_DATA_PATH=/data \
-  -v "$PWD/sillygirl/data:/data" \
-  qingyun197/tianyunbot:latest
+  -v "$PWD/data:/data" \
+  smallfawn/sillygirl:latest
 ```
 
 ### 值编码
@@ -235,10 +244,10 @@ Bucket 对外返回原始类型，底层字符串使用前缀保存类型：
 
 ```bash
 curl 'http://HOST:8080/api/admin/storage/entries?bucket=demo&page=1&page_size=20' \
-  -H 'Authorization: Bearer TOKEN'
+  -H 'token: JWT_TOKEN'
 
 curl -X POST 'http://HOST:8080/api/admin/storage/values' \
-  -H 'Authorization: Bearer TOKEN' \
+  -H 'token: JWT_TOKEN' \
   -H 'Content-Type: application/json' \
   -d '{"bucket":"demo","key":"version","value":"1.0.8"}'
 ```
@@ -517,5 +526,3 @@ print(f"Changed: {resp.changed}")
 go test ./core -run 'Test.*(REST|Route|HTTP|AdminResource)'
 go test ./...
 ```
-
-

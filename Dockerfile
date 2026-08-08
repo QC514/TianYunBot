@@ -1,4 +1,4 @@
-﻿# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7
 
 FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS frontend
 WORKDIR /src
@@ -79,5 +79,3 @@ EXPOSE 8080 50051
 VOLUME ["/data"]
 
 ENTRYPOINT ["sh", "-c", "mkdir -p /data/plugins /data/conf; exec /app/sillyGirl \"$@\"", "--"]
-
-

@@ -1,6 +1,6 @@
-﻿# SillyGirl
+# SillyGirl
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-1677ff)](VERSION)
+[![Version](https://img.shields.io/badge/version-v1.1.2-1677ff)](VERSION)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go)](go.mod)
 
 > SillyGirl 文档导航。功能说明、配置方法和示例统一维护在 `docs/` 中。
@@ -24,4 +24,3 @@
 - [版本记录](CHANGELOG.md)
 - [Releases](https://github.com/QC514/TianYunBot/releases)
 - [源代码](https://github.com/QC514/TianYunBot)
-

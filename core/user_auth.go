@@ -173,7 +173,7 @@ func init() {
 			}
 			return
 		}
-		token, err := createUserJWTCookie(ctx, user)
+		token, err := createUserJWT(user)
 		if err != nil {
 			ApiInternalError(ctx, err.Error())
 			return
@@ -206,7 +206,7 @@ func init() {
 			return
 		}
 		clearLoginAttempts(ctx, attemptKey)
-		token, err := createUserJWTCookie(ctx, user)
+		token, err := createUserJWT(user)
 		if err != nil {
 			ApiInternalError(ctx, err.Error())
 			return
@@ -253,7 +253,7 @@ func init() {
 		}
 		platform := ctx.Param("platform")
 		if !isPublicUserBindingPlatform(platform) {
-			ApiUnprocessable(ctx, "???????? QQ ? Telegram")
+			ApiUnprocessable(ctx, "普通用户只能绑定 QQ 或 Telegram")
 			return
 		}
 		bindings, err := updateNormalUserBinding(user.Username, platform, payload.Value)
@@ -283,15 +283,7 @@ func init() {
 		ApiOK(ctx, bindings)
 	})
 
-
-
-
-
-
-
-	GinApi(POST, "/api/user/sessions/current/deletions", func(ctx *gin.Context) {
-		ctx.SetSameSite(http.SameSiteLaxMode)
-		ctx.SetCookie("user_token", "", -1, "/", "", adminCookieSecure(ctx), true)
+	GinApi(POST, "/api/user/sessions/current/deletions", RequireUserAuth, func(ctx *gin.Context) {
 		ApiNoContent(ctx)
 	})
 }
@@ -339,6 +331,10 @@ func updateNormalUserByAdmin(payload adminNormalUserPayload) (*normalUser, norma
 	if err != nil {
 		return nil, normalUserBindings{}, err
 	}
+	bindings, err := normalizedReplacementBindings(payload.QQ, payload.Telegram)
+	if err != nil {
+		return nil, normalUserBindings{}, err
+	}
 	nickname := strings.TrimSpace(payload.Nickname)
 	if nickname == "" {
 		nickname = user.Username
@@ -363,11 +359,11 @@ func updateNormalUserByAdmin(payload adminNormalUserPayload) (*normalUser, norma
 		user.Disabled = *payload.Disabled
 	}
 	user.UpdatedAt = time.Now().Unix()
+	bindings.UpdatedAt = user.UpdatedAt
 	if _, _, err := userBucket.Set(normalUserStorageKey(username), utils.JsonMarshal(user)); err != nil {
 		return nil, normalUserBindings{}, err
 	}
-	bindings, err := replaceNormalUserBindings(username, payload.QQ, payload.Telegram)
-	if err != nil {
+	if _, _, err := userBucket.Set(normalUserBindingsStorageKey(username), utils.JsonMarshal(bindings)); err != nil {
 		return nil, normalUserBindings{}, err
 	}
 	return user, bindings, nil
@@ -401,6 +397,7 @@ func normalizedReplacementBindings(qq, telegram string) (normalUserBindings, err
 	}
 	return normalizeNormalUserBindings(bindings), nil
 }
+
 func deleteNormalUser(username string) error {
 	username = normalizeNormalUsername(username)
 	if err := validateNormalUsername(username); err != nil {
@@ -493,7 +490,7 @@ func RequireUserAuth(ctx *gin.Context) {
 	ctx.Set("normal_user", user)
 }
 
-func createUserJWTCookie(ctx *gin.Context, user *normalUser) (string, error) {
+func createUserJWT(user *normalUser) (string, error) {
 	now := time.Now().Unix()
 	token, err := signUserJWT(userJWTClaims{
 		Sub: user.Username,
@@ -504,8 +501,6 @@ func createUserJWTCookie(ctx *gin.Context, user *normalUser) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	ctx.SetSameSite(http.SameSiteLaxMode)
-	ctx.SetCookie("user_token", token, userJWTExpireSeconds, "/", "", adminCookieSecure(ctx), true)
 	return token, nil
 }
 
@@ -575,12 +570,7 @@ func userJWTSecret() []byte {
 }
 
 func userAuthTokenFromRequest(ctx *gin.Context) string {
-	header := strings.TrimSpace(ctx.GetHeader("Authorization"))
-	if len(header) > 7 && strings.EqualFold(header[:7], "Bearer ") {
-		return strings.TrimSpace(header[7:])
-	}
-	token, _ := ctx.Cookie("user_token")
-	return strings.TrimSpace(token)
+	return strings.TrimSpace(ctx.GetHeader("token"))
 }
 
 func validateNormalUsername(username string) error {
@@ -649,7 +639,7 @@ func updateNormalUserBinding(username string, platform string, value string) (no
 		}
 		bindings.Telegram = value
 	default:
-		return bindings, errors.New("????????")
+		return bindings, errors.New("不支持的绑定类型")
 	}
 	bindings = normalizeNormalUserBindings(bindings)
 	bindings.UpdatedAt = time.Now().Unix()
@@ -658,6 +648,7 @@ func updateNormalUserBinding(username string, platform string, value string) (no
 	}
 	return bindings, nil
 }
+
 func isPublicUserBindingPlatform(platform string) bool {
 	switch strings.ToLower(strings.TrimSpace(platform)) {
 	case "qq", "telegram", "tg", "tgid":
@@ -672,6 +663,9 @@ func normalizeNormalUserBindings(bindings normalUserBindings) normalUserBindings
 	bindings.Telegram = strings.TrimSpace(bindings.Telegram)
 	return bindings
 }
+
+
+
 func listNormalUsers() ([]adminNormalUserRow, error) {
 	rows := []adminNormalUserRow{}
 	var firstErr error
@@ -727,7 +721,6 @@ func unwrapServiceData(value interface{}) (interface{}, string, bool) {
 	if status, exists := payload["status"].(bool); exists && !status {
 		message := strings.TrimSpace(fmt.Sprint(payload["message"]))
 		if message == "" {
-			message = "????"
 		}
 		return nil, message, false
 	}

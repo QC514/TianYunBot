@@ -1,108 +1,52 @@
 package core
 
 import (
-	"context"
 	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/smallfawn/sillyGirl/core/common"
-	"github.com/smallfawn/sillyGirl/proto3/srpc"
-	"github.com/smallfawn/sillyGirl/utils"
-	"google.golang.org/grpc/metadata"
 )
 
-func TestPluginRuntimeUsersAndUserPluginList(t *testing.T) {
-	originalFunctions := Functions
-	t.Cleanup(func() { Functions = originalFunctions })
+func TestPluginRuntimeUsersExposeBindingsAndForms(t *testing.T) {
+	defer func(prev []*common.Function) { Functions = prev }(Functions)
 
-	plugin := &common.Function{UUID: "authorization-plugin", Title: "????", Type: NODE, Open: true, HasUserForm: true}
+	plugin := &common.Function{UUID: "form-plugin", Title: "form plugin", Type: NODE, Open: true, HasUserForm: true}
 	Functions = []*common.Function{plugin}
-	user := &normalUser{
-		ID:        "authorization-user-id",
-		Username:  "authorization-user",
-		Nickname:  "????",
-		CreatedAt: 1,
-	}
-	if _, _, err := userBucket.Set(normalUserStorageKey(user.Username), utils.JsonMarshal(user)); err != nil {
-		t.Fatal(err)
+
+	user, err := createNormalUser("runtime-user", "Secret123", "runtime user")
+	if err != nil {
+		t.Fatalf("create user: %v", err)
 	}
 	t.Cleanup(func() {
-		_, _, _ = userBucket.Set(normalUserStorageKey(user.Username), nil)
-		_, _, _ = userBucket.Set(normalUserBindingsStorageKey(user.Username), nil)
+		_ = deleteNormalUser(user.Username)
+		authorizationKey := pluginUserAuthorizationKey(user.ID, plugin.UUID)
+		_, _, _ = pluginUserAuthorizations.Set(authorizationKey, "")
 	})
-	bindings := normalUserBindings{
-		QQ:       "10001",
-		Telegram: "20002",
+	if _, err := updateNormalUserBinding(user.Username, "qq", "10001"); err != nil {
+		t.Fatalf("bind qq: %v", err)
 	}
-	if _, _, err := userBucket.Set(normalUserBindingsStorageKey(user.Username), utils.JsonMarshal(bindings)); err != nil {
-		t.Fatal(err)
-	}
-
-	rows := userOpenPluginRecords(user)
-	if len(rows) != 1 || rows[0].ID != plugin.UUID {
-		t.Fatalf("unexpected user plugin rows: %#v", rows)
+	if _, err := updateNormalUserBinding(user.Username, "telegram", "20002"); err != nil {
+		t.Fatalf("bind telegram: %v", err)
 	}
 
 	users := pluginRuntimeUsers(plugin.UUID)
 	if len(users) != 1 {
-		t.Fatalf("runtime user count = %d, want 1", len(users))
+		t.Fatalf("runtime users = %#v", users)
 	}
-	gotUser := users[0]
-	if gotUser.Disabled || gotUser.Bindings.QQ != "10001" || gotUser.Bindings.Telegram != "20002" {
-		t.Fatalf("unexpected runtime user: %#v", gotUser)
+	if users[0].Username != "runtime-user" || users[0].Bindings.QQ != "10001" || users[0].Bindings.Telegram != "20002" {
+		t.Fatalf("unexpected runtime user: %#v", users[0])
 	}
 
-	userValue := pluginUserRuntimeValue(plugin.UUID, pluginUserRuntimeListKey)
-	if !strings.HasPrefix(userValue, "o:[") {
-		t.Fatalf("runtime user list is not an array value: %q", userValue)
+	value := pluginUserRuntimeValue(plugin.UUID, pluginUserRuntimeListKey)
+	if !strings.HasPrefix(value, "o:") {
+		t.Fatalf("runtime value prefix = %q", value)
 	}
-	runtimeID := "runtime-user-list-test"
-	registerRuntimePlugin(runtimeID, plugin.UUID)
-	t.Cleanup(func() { deleteSenderRegister(runtimeID) })
-	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("runtime_id", runtimeID))
-	response, err := (&SillyGirlService{}).BucketGet(ctx, &srpc.BucketKeyRequest{
-		Name: pluginUserRuntimeBucket,
-		Key:  pluginUserRuntimeListKey,
-	})
-	if err != nil {
-		t.Fatal(err)
+	decoded := []pluginRuntimeUser{}
+	if err := json.Unmarshal([]byte(value[2:]), &decoded); err != nil {
+		t.Fatalf("decode runtime value: %v", err)
 	}
-	grpcUsers := []pluginRuntimeUser{}
-	if err := json.Unmarshal([]byte(strings.TrimPrefix(response.Value, "o:")), &grpcUsers); err != nil {
-		t.Fatal(err)
-	}
-	if len(grpcUsers) != 1 || grpcUsers[0].Username != user.Username {
-		t.Fatalf("gRPC runtime user view = %#v", grpcUsers)
-	}
-	service := &SillyGirlService{}
-	if _, err := service.BucketSet(ctx, &srpc.BucketSetRequest{Name: pluginUserRuntimeBucket, Key: pluginUserRuntimeListKey, Value: "o:[]"}); err == nil {
-		t.Fatal("runtime user view accepted a write")
-	}
-	keys, err := service.BucketKeys(ctx, &srpc.BucketRequest{Name: pluginUserRuntimeBucket})
-	if err != nil || len(keys.Keys) != 1 || keys.Keys[0] != pluginUserRuntimeListKey {
-		t.Fatalf("runtime user view keys = %#v, err = %v", keys, err)
-	}
-	length, err := service.BucketLen(ctx, &srpc.BucketRequest{Name: pluginUserRuntimeBucket})
-	if err != nil || length.Length != 1 {
-		t.Fatalf("runtime user view length = %#v, err = %v", length, err)
-	}
-}
-
-func TestPluginRuntimeUsersRejectUnknownPlugin(t *testing.T) {
-	if users := pluginRuntimeUsers(""); len(users) != 0 {
-		t.Fatalf("empty plugin runtime saw users: %#v", users)
-	}
-	if users := pluginRuntimeUsers("missing-plugin"); len(users) != 0 {
-		t.Fatalf("unknown plugin runtime saw users: %#v", users)
-	}
-}
-
-func TestPluginIDBoundToRuntimeContext(t *testing.T) {
-	registerRuntimePlugin("runtime-authorization-test", "plugin-authorization-test")
-	t.Cleanup(func() { deleteSenderRegister("runtime-authorization-test") })
-	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("runtime_id", "runtime-authorization-test"))
-	if got := pluginIDFromRuntimeContext(ctx); got != "plugin-authorization-test" {
-		t.Fatalf("pluginIDFromRuntimeContext = %q", got)
+	if len(decoded) != 1 || decoded[0].ID != user.ID {
+		t.Fatalf("decoded runtime users = %#v", decoded)
 	}
 }

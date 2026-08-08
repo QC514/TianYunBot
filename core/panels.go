@@ -46,7 +46,7 @@ func handleSaveAdminPanel(ctx *gin.Context) {
 	case "daidai":
 		handleSaveDaidaiPanel(ctx)
 	default:
-		ApiUnprocessable(ctx, "??????? qinglong ? daidai")
+		ApiUnprocessable(ctx, "面板类型必须是 qinglong 或 daidai")
 	}
 }
 
@@ -62,7 +62,7 @@ func handleAdminPanelConnectionTest(ctx *gin.Context) {
 	case "daidai":
 		handleDaidaiPanelConnectionTest(ctx)
 	default:
-		ApiUnprocessable(ctx, "??????? qinglong ? daidai")
+		ApiUnprocessable(ctx, "面板类型必须是 qinglong 或 daidai")
 	}
 }
 
@@ -77,12 +77,12 @@ func respondAdminPanelKindError(ctx *gin.Context, err error) {
 func handleDeleteAdminPanel(ctx *gin.Context) {
 	id := strings.TrimSpace(ctx.Param("id"))
 	if id == "" {
-		ApiFail(ctx, "???? ID")
+		ApiFail(ctx, "缺少面板 ID")
 		return
 	}
 	deleted := deleteQinglongPanel(id) || deleteDaidaiPanel(id)
 	if !deleted {
-		ApiNotFound(ctx, "?????")
+		ApiNotFound(ctx, "面板不存在")
 		return
 	}
 	ApiNoContent(ctx)
@@ -91,7 +91,7 @@ func handleDeleteAdminPanel(ctx *gin.Context) {
 func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 	data, err := io.ReadAll(http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 1<<20))
 	if err != nil {
-		return "", fmt.Errorf("???????? 1 MiB")
+		return "", fmt.Errorf("请求体无效或超过 1 MiB")
 	}
 	ctx.Request.Body = io.NopCloser(bytes.NewReader(data))
 	payload := struct {
@@ -100,7 +100,7 @@ func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 	}{}
 	if len(bytes.TrimSpace(data)) != 0 {
 		if err := json.Unmarshal(data, &payload); err != nil {
-			return "", fmt.Errorf("??????? JSON")
+			return "", fmt.Errorf("请求体不是有效 JSON")
 		}
 	}
 	kind := strings.ToLower(strings.TrimSpace(firstNonEmpty(payload.Type, payload.Kind)))
@@ -108,7 +108,7 @@ func adminPanelKindFromRequest(ctx *gin.Context, id string) (string, error) {
 		kind = adminPanelKindByID(id)
 	}
 	if kind == "" {
-		return "", fmt.Errorf("?????? type")
+		return "", fmt.Errorf("缺少面板类型 type")
 	}
 	ctx.Request.Body = io.NopCloser(bytes.NewReader(data))
 	return kind, nil
