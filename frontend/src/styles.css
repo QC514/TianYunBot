@@ -1511,6 +1511,77 @@ a.ant-typography,
   color: #0958d9 !important;
 }
 
+/* Keep lucide icons optically centered with Ant Design button labels. */
+.ant-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
+
+.ant-btn > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+.ant-btn .ant-btn-icon,
+.ant-btn > .anticon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0 !important;
+  margin-inline-end: 0 !important;
+}
+
+.ant-btn .ant-btn-icon > *,
+.ant-btn .ant-btn-icon > svg,
+.ant-btn > .ant-btn-icon svg,
+.ant-btn .anticon > svg,
+.ant-btn svg.lucide {
+  display: block !important;
+  flex-shrink: 0;
+  margin-block: 0 !important;
+  vertical-align: 0 !important;
+}
+
+/* Lucide glyphs sit slightly low next to CJK labels; nudge text-button icons only. */
+.ant-btn:not(.ant-btn-icon-only) .ant-btn-icon > *,
+.ant-btn:not(.ant-btn-icon-only) .ant-btn-icon > svg,
+.ant-btn:not(.ant-btn-icon-only) > .ant-btn-icon svg,
+.ant-btn:not(.ant-btn-icon-only) .anticon > svg,
+.ant-btn:not(.ant-btn-icon-only) svg.lucide {
+  transform: translateY(-0.5px);
+}
+
+.ant-btn:not(.ant-btn-icon-only) > .ant-btn-icon + span,
+.ant-btn:not(.ant-btn-icon-only) > .anticon + span {
+  margin-inline-start: 6px !important;
+}
+
+.ant-btn.ant-btn-sm:not(.ant-btn-icon-only) > .ant-btn-icon + span,
+.ant-btn.ant-btn-sm:not(.ant-btn-icon-only) > .anticon + span {
+  margin-inline-start: 5px !important;
+}
+
+.ant-btn.ant-btn-icon-only {
+  padding-inline: 0 !important;
+}
+
+.ant-btn.ant-btn-loading .ant-btn-loading-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0 !important;
+}
+
+.ant-btn .ant-btn-loading-icon .anticon {
+  padding: 0 !important;
+}
+
 .ant-btn-primary:not(:disabled) {
   background: #0958d9 !important;
 }

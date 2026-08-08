@@ -83,7 +83,7 @@ const { sendWebChat, toggleWebChat, user, webChat, webChatMessagesEl } =
           :disabled="!webChat.input.trim()"
           @click="sendWebChat"
         >
-          <template #icon><Send :size="17" /></template>
+          <template #icon><Send :size="16" /></template>
         </Button>
       </footer>
     </section>
